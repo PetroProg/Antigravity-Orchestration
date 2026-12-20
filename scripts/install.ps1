@@ -13,7 +13,7 @@ Copy-Item "$RepoRoot\plugins\security-baseline\plugin.json" "$PluginDst\plugin.j
 Copy-Item "$RepoRoot\plugins\security-baseline\rules\AGENTS.md" "$PluginDst\rules\AGENTS.md" -Force
 Write-Host "[OK] Installed security-baseline plugin -> $PluginDst"
 
-# 2. Configure global gitignore for GEMINI.md and STATE.md
+# 2. Configure global gitignore so GEMINI.md and STATE.md are never committed
 if (-not $SkipGlobalGitIgnore) {
     $GlobalIgnore = "$HOME\.gitignore_global"
     if (-not (Test-Path $GlobalIgnore)) { New-Item -ItemType File -Path $GlobalIgnore -Force | Out-Null }
@@ -30,6 +30,7 @@ if (-not (Test-Path $ControlPlane)) {
     New-Item -ItemType Directory -Force -Path "$ControlPlane\manifests", "$ControlPlane\generated-prompts" | Out-Null
     Copy-Item "$RepoRoot\templates\control-plane\GEMINI.md" "$ControlPlane\GEMINI.md"
     Copy-Item "$RepoRoot\templates\control-plane\PORTFOLIO.md" "$ControlPlane\PORTFOLIO.md"
+    Copy-Item "$RepoRoot\templates\control-plane\DEVICES.md" "$ControlPlane\DEVICES.md"
     Copy-Item "$RepoRoot\templates\control-plane\.agents" "$ControlPlane\.agents" -Recurse -Force
     Write-Host "[OK] Initialized _control-plane -> $ControlPlane"
 } else {

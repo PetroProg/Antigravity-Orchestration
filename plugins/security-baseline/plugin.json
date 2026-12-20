@@ -1,6 +1,6 @@
 {
   "name": "security-baseline",
   "displayName": "Global Security Baseline",
-  "version": "1.0.0",
-  "description": "Глобальные правила безопасности для всех проектов и чатов."
+  "version": "1.1.0",
+  "description": "Global security and state-tracking rules for all projects and agent chats."
 }

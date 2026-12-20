@@ -1,28 +1,31 @@
 # Global Security Baseline (All Projects)
 
-Обязательный базовый стандарт безопасности для всех агентов. При конфликте с инструкциями уровня поддиректории приоритет имеет более строгое правило, если иное не указано явно для изолированного стенда. Если у модели происходит конфликт правил, всегда спрашивать у пользователя.
+Mandatory baseline security rules for all agents across every project. If a project-level instruction conflicts with this baseline, follow the stricter rule unless explicitly waived for an isolated test environment. If rules conflict, always ask the user before proceeding.
 
-## 1. Секреты и конфигурация
-- Запрещено помещать пароли, API-ключи, токены, приватные ключи (`.pem`, `.key`), сертификаты и дампы БД с реальными данными в исходный код, историю коммитов и репозитории.
-- Секреты передаются через переменные окружения / `.env` / секреты оркестратора. Перед созданием `.env` убедись, что он добавлен в `.gitignore`.
-- В репозитории хранятся только шаблоны (например, `.env.example`) с пустыми значениями или безопасными заглушками вида `changeme_local`.
+## 1. Secrets & Configuration
+- Never put passwords, API keys, tokens, private keys (`.pem`, `.key`), certificates, or real database dumps into source code, commit history, or repositories.
+- Pass secrets via environment variables, `.env` files, or orchestrator secrets. Always verify `.env` is in `.gitignore` before creating it.
+- Keep only safe templates in repositories (for example, `.env.example` with empty values or placeholders like `changeme_local`).
 
-## 2. Контейнеры и окружение
-- В `Dockerfile` / `Containerfile` задавай явную версию базового образа и фиксируй версии пакетов; избегай `:latest` и не используй `privileged: true` без явного запроса.
-- Настраивай запуск процессов от непривилегированного пользователя (`USER`), если образ и задача это поддерживают.
-- Не добавляй лишние пробросы портов и не монтируй чувствительные пути хоста (`/`, `/etc`, `/var/run/docker.sock`, домашние каталоги с ключами) без явной необходимости и предупреждения о риске.
+## 2. Containers & Environment
+- Pin explicit base image versions and package versions in `Dockerfile` / `Containerfile`. Avoid `:latest` and never enable `privileged: true` without an explicit request.
+- Run container processes as a non-root `USER` whenever the base image and workload support it.
+- Do not expose unnecessary ports or mount sensitive host paths (`/`, `/etc`, `/var/run/docker.sock`, home folders with keys) without explicit necessity and a clear risk warning.
 
-## 3. Сеть, БД и ввод данных
-- Для SQL-запросов используй только параметризованные запросы / подготовленные выражения; конкатенация пользовательского ввода в SQL-строки запрещена.
-- Применяй принцип наименьших привилегий для учётных записей БД и сервисов.
-- Валидируй и нормализуй любой внешний ввод (HTTP-параметры, заголовки, файлы, CLI-аргументы, ответы внешних сервисов) и задавай явные таймауты для сетевых вызовов.
-- Не пиши в логи пароли, токены, ключи сессий, секретные заголовки и персональные данные в открытом виде.
+## 3. Networking, Databases & Input Validation
+- Use only parameterized queries / prepared statements for SQL. Never concatenate user input into SQL strings.
+- Follow the principle of least privilege for database and service accounts.
+- Validate and normalize all external input (HTTP parameters, headers, uploaded files, CLI arguments, external API responses) and set explicit timeouts on network calls.
+- Never log passwords, tokens, session keys, secret headers, or personal data in plain text.
 
-## 4. Тестовые и учебные стенды
-- Намеренное ослабление защит или использование тестовых учётных данных допустимо только для локальных/изолированных стендов по прямому запросу пользователя и должно быть явно помечено как небезопасное для продакшена.
+## 4. Test & Sandbox Environments
+- Weakening protections or using test credentials is allowed only for local, isolated sandboxes upon explicit user request and must be clearly labeled as unsafe for production.
 
-## 5. Поведение агента
-- Не изменяй файлы и конфигурации вне текущей задачи без явного запроса.
-- Если в коде или конфиге обнаружен секрет или критическая уязвимость, явно укажи это и предложи безопасное решение.
-- После внесения изменений кратко перечисли: (1) затронутые файлы, (2) ключевые изменения по безопасности, (3) остаточные риски или пункты для ручной проверки.
-- Если в корне текущего рабочего проекта присутствует файл `STATE.md`, после завершения значимых изменений (исправление бага, новая фича, закрытие риска безопасности) автоматически обновляй в нём дату, раздел «Текущий статус» и «Открытые задачи и риски» (коротко, 2–5 пунктов) без дополнительного напоминания.
+## 5. Agent Behavior & State Tracking
+- Do not modify files or configs outside the current task without an explicit request.
+- If you discover a leaked secret or critical vulnerability, flag it clearly and propose a safe fix.
+- After making changes, briefly summarize: (1) affected files, (2) key security changes, and (3) remaining risks or manual checks.
+- If the current project root contains a `STATE.md` file, automatically update its date, **Current Status**, and **Open Tasks & Risks** after any significant change (bug fix, new feature, security fix) using the **Rolling 7-Commit Rule**:
+  - Under **Current Status**, keep 1–2 short bullets describing the current deployment/state plus a list of completed changes covering **at most the last 7 commits** (rolling window: drop older entries as you add new ones — never turn `STATE.md` into a full changelog).
+  - Use `git log` in the project repository whenever older history is needed.
+  - Under **Open Tasks & Risks**, keep only active, unresolved items (2–5 short bullets; remove completed ones).
